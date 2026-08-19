@@ -245,8 +245,8 @@ dev tool", which is the exact vibe.
 
 ## 8. Iconography
 
-- **Style:** 24dp outline icons, 1.75 stroke, rounded joins (Material defaults
-  are fine). No filled/duotone icons for primary actions.
+- **Style:** 24dp outline icons, 1.75 stroke, rounded joins (Material-default
+  icons are fine, bundled as an icon font or SVGs). No filled/duotone icons for primary actions.
 - **Only decorative glyphs:** reticle/target for branding, `✓/~/—` status
   glyphs, scan arrow. No emojis in UI copy.
 
@@ -265,11 +265,16 @@ dev tool", which is the exact vibe.
 
 ---
 
-## 10. Theming Implementation Notes
+## 10. Theming Implementation Notes (React Native)
 
-- Material 3 `lightColorScheme()` (default) and `darkColorScheme()` (courtesy)
-  mapped to the tokens above; custom `Type.kt` with the three fonts (bundled as
-  app fonts — Space Grotesk, Inter, JetBrains Mono).
-- Fonts shipped as assets to guarantee identical rendering across devices
-  (Google Fonts download is optional and not relied upon).
-- All colors referenced by semantic tokens, never raw hex, in Composable code.
+- A single theme object (`src/theme/`) maps the tokens above: `colors.ts`
+  (light + dark variants), `typography.ts` (the three font families), and
+  `spacing.ts`/`shadows.ts`. Exposed to components via a React `ThemeProvider`
+  + `useTheme()` hook.
+- Fonts (**Space Grotesk**, **Inter**, **JetBrains Mono**) are bundled with
+  `expo-font` so rendering is identical on every device — Google Fonts
+  download is optional and not relied upon.
+- No heavy UI kit: components are plain `View`/`Text`/`Pressable` with
+  `StyleSheet.create` referencing semantic tokens, never raw hex values.
+- `useColorScheme()` (React Native) drives the light/dark variants; light
+  (warm paper) stays the default.

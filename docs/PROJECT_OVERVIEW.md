@@ -1,16 +1,17 @@
-# HeadHunt — Android App
+# HeadHunt — React Native (Expo) App
 
 > The on-device SEO hunter. Paste a URL, get a full SEO health audit in seconds — computed entirely on the user's phone.
 
-This document is the product-level overview for the Android companion to
+This document is the product-level overview for the mobile companion to
 [`HeadHunt-CLI`](https://github.com/imharris24/HeadHunt-CLI). The CLI is the
-terminal-first SEO metadata hunter; this app is its mobile face.
+terminal-first SEO metadata hunter; this app is its mobile face, built with
+React Native + Expo.
 
 ---
 
 ## 1. Elevator Pitch
 
-HeadHunt for Android is a **single-screen** SEO auditing app. A user pastes or
+HeadHunt for mobile is a **single-screen** SEO auditing app. A user pastes or
 types any website URL, the device fetches and analyzes the page **on-device**,
 and the app presents a 100-point SEO score, a letter grade, a 14-category
 breakdown, and priority-ranked fix recommendations. Every successful scan is
@@ -60,7 +61,8 @@ consistent between the two products and future-proofs both.
 - No multi-URL comparison (CLI `--compare` is out of scope for v1).
 - No crawling beyond a single page.
 - No PDF/CSV export (possible later).
-- No Android version below **minSdk 26** (Android 8.0).
+- No build below the Expo SDK's minimum OS versions (Android 7.0+ / iOS 13+ on
+  current SDKs).
 
 ---
 
@@ -78,7 +80,7 @@ consistent between the two products and future-proofs both.
 
 1. User opens app → sees search bar + previous scans.
 2. User enters/selects a URL → app normalizes & validates it.
-3. App fetches the page in an off-screen WebView (browser-grade rendering).
+3. App fetches the page in a hidden `react-native-webview` (browser-grade rendering).
 4. App injects an extractor script → gathers metadata → scores it natively.
 5. App renders the result; the scan is auto-saved to history.
 6. One ad is shown (only on success). User can re-open any scan later.
@@ -89,19 +91,20 @@ consistent between the two products and future-proofs both.
 
 | # | Decision | Rationale |
 |---|----------|-----------|
-| D1 | **Single screen, stateful** (home → scanning → result are states, not activities) | Matches the requested UX; trivial back-navigation; no navigation graph complexity. |
-| D2 | **WebView-based acquisition** (not raw `HttpURLConnection`) | Handles JS-rendered SPAs, avoids CORS entirely, sends a real browser user-agent, and reuses the CLI's JS extraction selectors almost verbatim. |
-| D3 | **Extraction in JS, scoring in Kotlin** | Extraction is DOM-dense (best in JS); scoring is pure logic (best in Kotlin, unit-testable with JUnit). |
-| D4 | **Room database for history** | Local-only, free, schema'd; survives process death; cheap to query. |
+| D1 | **Single screen, stateful** (home → scanning → result are states, not screens) | Matches the requested UX; trivial back-navigation; no navigation graph complexity. |
+| D2 | **WebView-based acquisition** (`react-native-webview`, not raw `fetch`) | Handles JS-rendered SPAs, avoids CORS entirely, sends a real browser user-agent, and reuses the CLI's JS extraction selectors almost verbatim. |
+| D3 | **Extraction in JS, scoring in TypeScript** | Extraction is DOM-dense (best in JS); scoring is pure logic (best in TS, unit-testable with Jest). |
+| D4 | **expo-sqlite for history** | Local-only, free, schema'd; survives process death; cheap to query. |
 | D5 | **One rewarded/interstitial-equivalent ad per success, frequency-capped** | Monetizes without destroying the scanning flow; capped to prevent churn. |
-| D6 | **Dark-first, terminal-inspired design** | Distinct "modern techy" identity; avoids the cliché purple-gradient "AI" look. |
-| D7 | **No AI claims** | The engine is deterministic; we position it as "deep technical analysis", not AI, to stay honest and Play-safe. |
+| D6 | **Warm-paper, field-instrument design** (light-first) | Distinct "modern techy" identity; avoids the cliché purple-gradient "AI" look. |
+| D7 | **No AI claims** | The engine is deterministic; we position it as "deep technical analysis", not AI, to stay honest and store-safe. |
 
 ---
 
 ## 7. Monetization
 
-- **Model:** AdMob. One ad impression per **successful** scan.
+- **Model:** `react-native-google-mobile-ads`. One ad impression per
+  **successful** scan.
 - **Placement rule:** An ad is eligible to show **only after** a result is
   rendered. Failed scans, loading screens, and the home screen never show ads.
 - **Frequency cap:** Max **1 ad per scan**, plus a global cap (e.g., no more
@@ -131,12 +134,12 @@ See `ARCHITECTURE.md §11` for the full risk register. Headline items:
 
 1. **Scrape fragility** — blocked/bot-protected/JS-only sites. Mitigated by
    WebView rendering + retry + clear error copy.
-2. **Cleartext HTTP & TLS quirks** — handled via network security config and a
+2. **Cleartext HTTP & TLS quirks** — handled via scoped cleartext config and a
    permissive-but-sane TLS policy (mirroring the CLI's `httpsAgent`).
 3. **Large pages** — payload caps + DOM snapshot limits to protect memory.
 4. **Process death during scan** — results are persisted only on success; UI
-   state is preserved via ViewModel + saved state.
-5. **Ad policy** — ads are disclosed and standard (AdMob), never on failure.
+   state is preserved via the app-level store.
+5. **Ad policy** — ads are disclosed and standard, never on failure.
 
 ---
 
@@ -144,12 +147,12 @@ See `ARCHITECTURE.md §11` for the full risk register. Headline items:
 
 | Phase | Scope |
 |-------|-------|
-| **P0 — Scaffold** | Kotlin + Compose + single Activity, dark theme, search bar, state shell. |
-| **P1 — Engine** | JS extractor port, Kotlin scoring engine, unit tests against CLI fixtures. |
-| **P2 — Acquisition** | WebView fetch flow, timeouts, redirects, retry, error mapping. |
+| **P0 — Scaffold** | Expo app + TypeScript + single-screen shell, theme, search bar, state store. |
+| **P1 — Engine** | JS extractor port, TypeScript scoring engine, unit tests against CLI fixtures. |
+| **P2 — Acquisition** | `react-native-webview` fetch flow, timeouts, redirects, retry, error mapping. |
 | **P3 — Result UI** | Score hero, category breakdown, recommendations, quick stats. |
-| **P4 — History** | Room persistence, list UI, delete, re-open. |
-| **P5 — Monetization** | AdMob integration, frequency cap, failure fallback. |
+| **P4 — History** | expo-sqlite persistence, list UI, delete, re-open. |
+| **P5 — Monetization** | `react-native-google-mobile-ads`, frequency cap, failure fallback. |
 | **P6 — Polish** | Accessibility, edge-case copy, deep links, share-to-app intent, store listing. |
 
 ---
@@ -160,4 +163,6 @@ See `ARCHITECTURE.md §11` for the full risk register. Headline items:
 - `DESIGN.md` — visual identity, palette, typography, components.
 - `SYSTEM_FEATURES.md` — functional & non-functional requirements, edge cases.
 - `ROUTES.md` — screen states, deep links, intents, scan state machine.
-- CLI source — `src/scraper.js` is the source of truth for analysis logic.
+- `STITCH_PROMPT.md` — the Google Stitch prompt used to generate the UI.
+- CLI source — `cli-code/src/scraper.js` is the source of truth for analysis
+  logic.

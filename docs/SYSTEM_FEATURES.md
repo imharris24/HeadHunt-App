@@ -22,7 +22,7 @@
 
 ### FR-2 On-Device Analysis Engine
 
-The engine reproduces the CLI (`src/scraper.js`) output. Produces:
+The engine reproduces the CLI (`cli-code/src/scraper.js`) output. Produces:
 
 | ID | Output |
 |----|--------|
@@ -66,7 +66,7 @@ Grade boundaries: `≥90 A+ · ≥85 A · ≥80 A- · ≥75 B+ · ≥70 B · ≥
 
 | ID | Requirement |
 |----|-------------|
-| FR-4.1 | Every successful scan is saved to Room automatically. |
+| FR-4.1 | Every successful scan is saved to expo-sqlite automatically. |
 | FR-4.2 | Home screen lists latest 50 scans: host, score, grade, relative timestamp. |
 | FR-4.3 | Tapping a saved scan re-opens the full result from stored JSON (no re-scan, < 200ms). |
 | FR-4.4 | Swipe-to-delete a single item; long-press → clear all (with confirm dialog). |
@@ -106,7 +106,7 @@ Grade boundaries: `≥90 A+ · ≥85 A · ≥80 A- · ≥75 B+ · ≥70 B · ≥
 | NFR-7 | Offline behavior | Home + history fully browsable offline; scans fail fast with offline error |
 | NFR-8 | Privacy | Zero analytics of scanned URLs; all data local |
 | NFR-9 | Accessibility | WCAG AA for text contrast; TalkBack-compatible |
-| NFR-10 | Backward compat | minSdk 26 (Android 8.0) |
+| NFR-10 | Backward compat | Expo-managed min SDK (Android 7.0+ / iOS 13+ on current SDKs) |
 
 ---
 
@@ -130,21 +130,22 @@ Grade boundaries: `≥90 A+ · ≥85 A · ≥80 A- · ≥75 B+ · ≥70 B · ≥
 ## 4. Feature Deep-Dive — Scan Pipeline
 
 ```
-validate → preflight(head-check) → webview load → settle → extract(JS) → score(Kotlin) → save → render → [ad]
+validate → preflight(head-check) → webview load → settle → extract(JS) → score(TS) → save → render → [ad]
 ```
 
 1. **Validate** — FR rules above. (No network.)
-2. **Preflight** — optional 5s OkHttp HEAD. Fails fast on DNS/no-route; skips if
-   inconclusive (WebView is authoritative).
-3. **Load** — offscreen WebView, 30s timeout, real browser UA, redirects followed.
+2. **Preflight** — optional 5s `fetch` HEAD. Fails fast on DNS/no-route; skips
+   if inconclusive (WebView is authoritative).
+3. **Load** — hidden `react-native-webview`, 30s timeout, real browser UA,
+   redirects followed.
 4. **Settle** — if CMS markers (`__next`, `__nuxt`, `__NEXT_DATA__`) are present,
-   wait up to 1.5s extra for hydration; otherwise proceed on `onPageFinished`.
-5. **Extract** — inject `seo-extractor.js`; DOM snapshot JSON returned; capped
-   collections (§ARCH 6.4).
-6. **Score** — Kotlin `SeoScorer` computes 14 categories, grade, summary, recs.
-7. **Save** — `Report` serialized to Room.
+   wait up to 1.5s extra for hydration; otherwise proceed on `onLoadEnd`.
+5. **Extract** — inject `seo-extractor.js`; DOM snapshot JSON returned via
+   `postMessage`; capped collections (§ARCH 6.4).
+6. **Score** — `seoScorer.ts` computes 14 categories, grade, summary, recs.
+7. **Save** — `Report` serialized to expo-sqlite.
 8. **Render** — result UI + history row updated.
-9. **Ad** — AdManager checks caps, loads, shows; 2s budget.
+9. **Ad** — adManager checks caps, loads, shows; 2s budget.
 
 ---
 
@@ -163,12 +164,13 @@ validate → preflight(head-check) → webview load → settle → extract(JS) �
 
 ## 6. Feature Deep-Dive — Monetization Rules
 
-- Ad eligibility computed in `ScanViewModel` after `Success` state committed.
-- Caps stored in SharedPreferences (integer counters + rolling timestamps).
+- Ad eligibility computed in `useScanStore` after `Success` state committed.
+- Caps stored in AsyncStorage (integer counters + rolling timestamps).
 - Interstitial vs banner: v1 uses an **adaptive banner embedded in the result
   card** for least-intrusive placement; an interstitial variant is behind a
   flag for A/B.
-- Debug builds use AdMob test unit IDs; release uses Play-provided units.
+- Debug builds use test unit IDs from `react-native-google-mobile-ads`;
+  release uses store-provided units.
 - No personalization requested; `Children` and `Non-personalized` flags as
   default to keep consent light.
 
@@ -191,7 +193,7 @@ validate → preflight(head-check) → webview load → settle → extract(JS) �
 | E11 | Rate-limited (429) | `Try again in a moment` + retry. |
 | E12 | Airplane mode / no network | Offline error; home + history still usable. |
 | E13 | Ad not ready | Result renders without ad (FR-5.4). |
-| E14 | Scan cancelled by user | WebView destroyed; no persistence; state → Idle. |
+| E14 | Scan cancelled by user | WebView unmounted; no persistence; state → Idle. |
 | E15 | Process killed mid-scan | Next launch → home; no partial records. |
 | E16 | URL re-scanned immediately | Dedup/append per §5; no queue serialization needed (single scan at a time). |
 | E17 | `about:blank`, `javascript:` etc. | Rejected at validation. |
