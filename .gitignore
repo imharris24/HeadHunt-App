@@ -1,1 +1,4 @@
 .DS_Store
+/.expo
+/cli-code/node_modules
+/node_modules

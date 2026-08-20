@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "HeadHunt",
+    "slug": "headhunt",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "headhunt",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.headhunt.mobile"
+    },
+    "android": {
+      "package": "app.headhunt.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#FBFBF3",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-sqlite",
+      "./plugins/withCleartextTraffic"
+    ]
+  }
+}

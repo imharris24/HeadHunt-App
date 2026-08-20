@@ -1,0 +1,317 @@
+{
+  "url": "https://example.com",
+  "finalUrl": "https://example.com/",
+  "timestamp": "2026-08-20T10:20:30.478Z",
+  "httpStatus": 200,
+  "responseHeaders": {
+    "content-type": "text/html",
+    "x-powered-by": null,
+    "server": "cloudflare",
+    "cache-control": null,
+    "strict-transport-security": null,
+    "x-frame-options": null,
+    "x-content-type-options": null,
+    "content-security-policy": null,
+    "referrer-policy": null,
+    "permissions-policy": null
+  },
+  "fetchTimeMs": 376,
+  "seo": {
+    "basic": {
+      "title": "Example Domain",
+      "titleLength": 14,
+      "metaDescription": null,
+      "descriptionLength": 0,
+      "keywords": null,
+      "keywordCount": 0,
+      "canonical": null,
+      "canonicalMatchesFinal": null,
+      "robots": null,
+      "googlebot": null,
+      "viewport": "width=device-width, initial-scale=1",
+      "charset": null,
+      "language": "en",
+      "themeColor": null,
+      "author": null,
+      "generator": null,
+      "cms": null,
+      "rating": null,
+      "revisit": null,
+      "hreflang": [],
+      "pagination": {
+        "prev": null,
+        "next": null
+      }
+    },
+    "openGraph": {},
+    "twitter": {},
+    "schema": {
+      "jsonLd": [],
+      "schemaTypes": [],
+      "microdata": {}
+    },
+    "technical": {
+      "doctype": "<!doctype html>",
+      "htmlVersion": "HTML5",
+      "hasViewport": true,
+      "hasCharset": false,
+      "hasCanonical": false,
+      "hasRobots": false,
+      "hasSitemap": false,
+      "hasRSS": false,
+      "hasAMP": false,
+      "hasFavicon": true,
+      "hasManifest": false,
+      "hasServiceWorker": false,
+      "sitemapUrl": null,
+      "rssUrl": null,
+      "ampUrl": null,
+      "manifestUrl": null,
+      "https": true,
+      "hsts": false,
+      "xFrameOptions": false,
+      "xContentTypeOptions": false,
+      "csp": false,
+      "referrerPolicy": false,
+      "permissionsPolicy": false,
+      "serverInfo": "cloudflare",
+      "poweredBy": null,
+      "wasRedirected": true,
+      "redirectTarget": "https://example.com/",
+      "fetchTimeMs": 376,
+      "httpStatus": 200
+    },
+    "links": {
+      "internal": [],
+      "external": [
+        {
+          "url": "https://iana.org/domains/example",
+          "text": "Learn more",
+          "rel": null,
+          "isNofollow": false,
+          "isSponsored": false,
+          "isUGC": false,
+          "title": null,
+          "hasText": true
+        }
+      ],
+      "nofollow": [],
+      "sponsored": [],
+      "ugc": [],
+      "counts": {
+        "total": 1,
+        "internal": 0,
+        "external": 1,
+        "nofollow": 0,
+        "emptyText": 0
+      }
+    },
+    "headings": {
+      "h1": [
+        {
+          "text": "Example Domain",
+          "length": 14,
+          "id": null
+        }
+      ],
+      "h2": [],
+      "h3": [],
+      "h4": [],
+      "h5": [],
+      "h6": [],
+      "counts": {
+        "h1": 1,
+        "h2": 0,
+        "h3": 0,
+        "h4": 0,
+        "h5": 0,
+        "h6": 0
+      },
+      "hierarchyIssues": [],
+      "order": [
+        {
+          "level": 1,
+          "text": "Example Domain"
+        }
+      ]
+    },
+    "images": {
+      "withAlt": [],
+      "withoutAlt": [],
+      "lazyLoaded": [],
+      "oversized": [],
+      "counts": {
+        "total": 0,
+        "withAlt": 0,
+        "withoutAlt": 0,
+        "lazyLoaded": 0,
+        "altCoverage": 100
+      }
+    },
+    "content": {
+      "wordCount": 17,
+      "paragraphCount": 1,
+      "iframeCount": 0,
+      "estimatedReadingMinutes": 1,
+      "keywordDensities": {
+        "example": {
+          "count": 1,
+          "density": "5.88%"
+        },
+        "domain": {
+          "count": 1,
+          "density": "5.88%"
+        }
+      },
+      "htmlLang": "en"
+    },
+    "performance": {
+      "htmlSizeBytes": 559,
+      "htmlSizeKB": 1,
+      "fetchTimeMs": 376,
+      "totalImages": 0,
+      "totalScripts": 0,
+      "totalExternalScripts": 0,
+      "totalStylesheets": 0,
+      "totalInlineScripts": 0,
+      "totalInlineStyles": 0,
+      "headScripts": 0,
+      "deferScripts": 0,
+      "asyncScripts": 0,
+      "moduleScripts": 0,
+      "renderBlockingRisk": false,
+      "estimated": {
+        "externalResourcesBytes": 0,
+        "totalPageBytes": 559,
+        "totalPageKB": 1
+      }
+    }
+  },
+  "scores": {
+    "title": {
+      "score": 9,
+      "max": 15
+    },
+    "description": {
+      "score": 0,
+      "max": 12
+    },
+    "headings": {
+      "score": 7,
+      "max": 10
+    },
+    "canonical": {
+      "score": 0,
+      "max": 5
+    },
+    "robots": {
+      "score": 2,
+      "max": 3
+    },
+    "openGraph": {
+      "score": 0,
+      "max": 8
+    },
+    "twitterCard": {
+      "score": 0,
+      "max": 5
+    },
+    "schema": {
+      "score": 0,
+      "max": 8
+    },
+    "images": {
+      "score": 8,
+      "max": 8
+    },
+    "mobile": {
+      "score": 5,
+      "max": 5
+    },
+    "performance": {
+      "score": 7,
+      "max": 7
+    },
+    "links": {
+      "score": 3,
+      "max": 5
+    },
+    "security": {
+      "score": 2,
+      "max": 5
+    },
+    "content": {
+      "score": 1,
+      "max": 4
+    }
+  },
+  "recommendations": [
+    {
+      "priority": "HIGH",
+      "category": "Title Tag",
+      "issue": "Title is too short (14 chars): \"Example Domain\"",
+      "recommendation": "Expand your title to 50–60 characters. Short titles fail to capture keyword opportunities and may appear truncated or thin to search engines.",
+      "impact": "High",
+      "effort": "Low"
+    },
+    {
+      "priority": "HIGH",
+      "category": "Meta Description",
+      "issue": "No meta description found.",
+      "recommendation": "Write a compelling meta description of 120–160 characters that summarizes the page and includes a call-to-action. While not a direct ranking factor, descriptions strongly influence click-through rates.",
+      "impact": "High",
+      "effort": "Low"
+    },
+    {
+      "priority": "HIGH",
+      "category": "Canonical URL",
+      "issue": "No canonical tag found.",
+      "recommendation": "Add a <link rel=\"canonical\"> tag pointing to the preferred version of this URL. This prevents duplicate content penalties from URL parameter variants, trailing slashes, and protocol differences.",
+      "impact": "High",
+      "effort": "Low"
+    },
+    {
+      "priority": "HIGH",
+      "category": "Open Graph",
+      "issue": "No Open Graph tags found.",
+      "recommendation": "Implement Open Graph meta tags (og:title, og:description, og:image, og:type). These directly control how your content appears when shared on Facebook, LinkedIn, Slack, and other platforms — significantly affecting social click-through rates.",
+      "impact": "High",
+      "effort": "Medium"
+    },
+    {
+      "priority": "HIGH",
+      "category": "Structured Data",
+      "issue": "No structured data (schema.org) found.",
+      "recommendation": "Implement JSON-LD structured data appropriate to your content type (WebPage, Article, Product, Organization, LocalBusiness, BreadcrumbList). Structured data enables rich results in SERPs and is increasingly used by AI search summaries.",
+      "impact": "Very High",
+      "effort": "Medium"
+    },
+    {
+      "priority": "MEDIUM",
+      "category": "Twitter Card",
+      "issue": "No Twitter Card meta tags found.",
+      "recommendation": "Add twitter:card, twitter:title, twitter:description, and twitter:image tags. These control your content's appearance in Twitter/X shares and can significantly increase engagement from social traffic.",
+      "impact": "Medium",
+      "effort": "Low"
+    },
+    {
+      "priority": "MEDIUM",
+      "category": "Content Quality",
+      "issue": "Page has low word count (17 words).",
+      "recommendation": "Expand page content to at least 300 words. Thin content is a known quality signal issue in Google's algorithms. More comprehensive content tends to rank for broader keyword sets.",
+      "impact": "High",
+      "effort": "High"
+    },
+    {
+      "priority": "LOW",
+      "category": "Security",
+      "issue": "HSTS header not detected.",
+      "recommendation": "Enable HTTP Strict Transport Security (HSTS) on your server. HSTS prevents protocol downgrade attacks and ensures all connections use HTTPS, which signals security maturity to search engines and users.",
+      "impact": "Low",
+      "effort": "Medium"
+    }
+  ],
+  "overallScore": 44,
+  "grade": "D",
+  "summary": "Below-average SEO configuration. Core issues in Meta Description and Canonical URL suggest this page is leaving substantial traffic on the table."
+}

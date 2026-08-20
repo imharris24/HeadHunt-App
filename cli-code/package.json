@@ -1,0 +1,13 @@
+{
+  "name": "headhunt-cli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HeadHunt CLI — terminal-first SEO metadata hunter (source of truth for the app's analysis engine)",
+  "bin": {
+    "headhunt": "headhunt.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cheerio": "^1.0.0"
+  }
+}
