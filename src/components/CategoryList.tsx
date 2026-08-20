@@ -51,7 +51,7 @@ function categoryDetail(key: CategoryKey, s: Snapshot): string {
 }
 
 export function CategoryList({ report }: CategoryListProps) {
-  const { palette, typography, radius, sizes } = useTheme();
+  const { palette, typography, radius } = useTheme();
   const [expanded, setExpanded] = useState<CategoryKey | null>(null);
 
   const toggle = (key: CategoryKey) => {
@@ -86,7 +86,9 @@ export function CategoryList({ report }: CategoryListProps) {
             accessibilityLabel={`${report.scores[key].label}, ${score} out of ${max}`}
             testID={`category-row-${key}`}
           >
-            <Text style={[styles.glyph, { color: glyphColor(key) }]}>{statusGlyph(score, max)}</Text>
+            <View style={[styles.glyphWrap, { backgroundColor: glyphColor(key), borderRadius: radius.pill }]}>
+              <Text style={[styles.glyph, { color: palette.onPrimary }]}>{statusGlyph(score, max)}</Text>
+            </View>
             <View style={styles.main}>
               <View style={styles.topRow}>
                 <Text style={[styles.label, { fontFamily: typography.fonts.body, color: palette.text }]}>{report.scores[key].label}</Text>
@@ -123,12 +125,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
+  glyphWrap: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
   glyph: {
-    width: 20,
-    fontSize: 15,
-    lineHeight: 20,
+    fontSize: 14,
+    lineHeight: 18,
     fontWeight: '700',
-    marginRight: 10,
     textAlign: 'center',
   },
   main: {

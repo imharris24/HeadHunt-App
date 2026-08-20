@@ -240,7 +240,9 @@ function splitUrl(u) {
     hasAMP: doc.querySelector('link[rel="amphtml"]') !== null,
     hasFavicon: doc.querySelector('link[rel="icon"], link[rel="shortcut icon"]') !== null,
     hasManifest: doc.querySelector('link[rel="manifest"]') !== null,
-    hasServiceWorker: html.indexOf('serviceWorker') !== -1 || html.indexOf('service-worker') !== -1,
+hasServiceWorker: html.indexOf('serviceWorker') !== -1 || html.indexOf('service-worker') !== -1,
+    hasPreconnect: (function () { return doc.querySelectorAll('link[rel="preconnect"], link[rel="dns-prefetch"]').length > 0; })(),
+    preconnectCount: doc.querySelectorAll('link[rel="preconnect"], link[rel="dns-prefetch"]').length,
     sitemapUrl: (function () { var el = doc.querySelector('link[rel="sitemap"]'); return el ? el.getAttribute('href') : null; })(),
     rssUrl: (function () { var el = doc.querySelector('link[type="application/rss+xml"]'); return el ? el.getAttribute('href') : null; })(),
     ampUrl: (function () { var el = doc.querySelector('link[rel="amphtml"]'); return el ? el.getAttribute('href') : null; })(),
@@ -315,9 +317,10 @@ function splitUrl(u) {
       title: imgEl.getAttribute('title'),
     };
 
-    if (img.hasAlt && !img.altEmpty) images.withAlt.push(img);
+if (img.hasAlt && !img.altEmpty) images.withAlt.push(img);
     else images.withoutAlt.push(img);
     if (img.isLazy) images.lazyLoaded.push(img);
+    if (!img.hasDimensions) images.oversized.push(img);
     imgTotal++;
   }
 
@@ -327,6 +330,8 @@ function splitUrl(u) {
     withAlt: images.withAlt.length,
     withoutAlt: images.withoutAlt.length,
     lazyLoaded: images.lazyLoaded.length,
+    oversized: images.oversized.length,
+    withDimensions: imagesTotal - images.oversized.length,
     altCoverage: imagesTotal > 0 ? Math.round((images.withAlt.length / imagesTotal) * 100) : 100,
   };
 

@@ -1,14 +1,16 @@
 /**
- * History list (docs/DESIGN.md §6.6) — host + grade badge + score chip +
- * relative time + mint initial avatar. Tap re-opens from saved JSON; long-press
- * opens a delete / clear-all menu.
+ * History list — host + favicon avatar + grade badge + score + relative time.
+ * Tap re-opens from saved JSON; long-press opens a delete / clear-all menu.
+ * When `limit` is set, only the most recent N entries are rendered.
  */
 
 import React from 'react';
 import { Alert, FlatList, StyleSheet, Text, View, Pressable, type ListRenderItem } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../theme';
 import { formatRelativeTime } from '../utils/format';
 import { GradeBadge } from './common/GradeBadge';
+import { FaviconAvatar } from './FaviconAvatar';
 import type { HistoryEntry } from '../domain/model/types';
 
 interface HistoryListProps {
@@ -16,10 +18,12 @@ interface HistoryListProps {
   onOpen: (id: number) => void;
   onDelete: (id: number) => void;
   onClearAll: () => void;
+  limit?: number;
+  onShowAll?: () => void;
 }
 
-export function HistoryList({ entries, onOpen, onDelete, onClearAll }: HistoryListProps) {
-  const { palette, typography, spacing, radius, sizes } = useTheme();
+export function HistoryList({ entries, onOpen, onDelete, onClearAll, limit, onShowAll }: HistoryListProps) {
+  const { palette, typography, radius, shadows } = useTheme();
 
   const handleLongPress = (entry: HistoryEntry) => {
     Alert.alert(entry.host, undefined, [
@@ -35,20 +39,16 @@ export function HistoryList({ entries, onOpen, onDelete, onClearAll }: HistoryLi
       onLongPress={() => handleLongPress(item)}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: pressed ? palette.surfaceAlt : palette.surface, borderBottomColor: palette.stroke },
+        {
+          backgroundColor: pressed ? palette.surfaceAlt : palette.surface,
+          borderBottomColor: palette.stroke,
+        },
       ]}
       accessibilityRole="button"
       accessibilityLabel={`Open scan of ${item.host}`}
       testID="history-row"
     >
-      <View
-        style={[styles.avatar, { backgroundColor: palette.secondary }]}
-        accessibilityElementsHidden
-      >
-        <Text style={[styles.avatarText, { color: palette.onSecondary, fontFamily: typography.fonts.monoBold }]}>
-          {item.host.charAt(0).toUpperCase()}
-        </Text>
-      </View>
+      <FaviconAvatar host={item.host} size={44} />
       <View style={styles.main}>
         <Text style={[styles.host, { fontFamily: typography.fonts.bodySemiBold, color: palette.text }]} numberOfLines={1}>
           {item.host}
@@ -58,64 +58,97 @@ export function HistoryList({ entries, onOpen, onDelete, onClearAll }: HistoryLi
         </Text>
       </View>
       <GradeBadge grade={item.grade} size="sm" />
-      <Text style={[styles.score, { fontFamily: typography.fonts.mono, color: palette.textSecondary }]}>
-        {item.score}/100
+      <Text style={[styles.score, { fontFamily: typography.fonts.monoBold, color: palette.textSecondary }]}>
+        {item.score}
       </Text>
+      <Text style={[styles.scoreSuffix, { fontFamily: typography.fonts.body, color: palette.textTertiary }]}>/100</Text>
     </Pressable>
   );
 
+  const data = limit ? entries.slice(0, limit) : entries;
+
   return (
-    <FlatList
-      data={entries}
-      keyExtractor={(item) => String(item.id)}
-      renderItem={renderRow}
-      contentContainerStyle={{ borderRadius: radius.card, overflow: 'hidden' }}
-      style={styles.list}
-      testID="history-list"
-    />
+    <View style={[styles.card, { backgroundColor: palette.surface, borderRadius: radius.card, ...shadows.card(palette) }]} testID="history-list">
+      {limit ? (
+        <View testID="recent-list">
+          {data.map((item) => (
+            <View key={String(item.id)}>{renderRow({ item, index: data.indexOf(item), separators: { highlight: () => {}, unhighlight: () => {}, updateProps: () => {} } })}</View>
+          ))}
+        </View>
+      ) : (
+        <FlatList
+          data={data}
+          keyExtractor={(item) => String(item.id)}
+          renderItem={renderRow}
+          testID="history-list-full"
+        />
+      )}
+      {limit && data.length > 0 && onShowAll ? (
+        <Pressable
+          onPress={onShowAll}
+          style={({ pressed }) => [
+            styles.showAll,
+            { borderTopColor: palette.stroke, backgroundColor: pressed ? palette.surfaceAlt : 'transparent' },
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel="View all history"
+          testID="show-all-history"
+        >
+          <Text style={[styles.showAllText, { fontFamily: typography.fonts.bodySemiBold, color: palette.primary }]}>
+            View all history
+          </Text>
+          <Feather name="chevron-right" size={18} color={palette.primary} />
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: {
-    flex: 1,
+  card: {
+    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    minHeight: 64,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  avatarText: {
-    fontSize: 16,
-    lineHeight: 20,
+    minHeight: 68,
   },
   main: {
     flex: 1,
+    marginLeft: 12,
     marginRight: 12,
   },
   host: {
-    fontSize: 17,
-    lineHeight: 22,
+    fontSize: 16,
+    lineHeight: 20,
   },
   time: {
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 12,
+    lineHeight: 15,
     marginTop: 2,
   },
   score: {
-    fontSize: 13,
-    lineHeight: 16,
+    fontSize: 15,
+    lineHeight: 18,
     marginLeft: 10,
+  },
+  scoreSuffix: {
+    fontSize: 11,
+    lineHeight: 18,
+  },
+  showAll: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: 4,
+  },
+  showAllText: {
+    fontSize: 14,
+    lineHeight: 18,
   },
 });

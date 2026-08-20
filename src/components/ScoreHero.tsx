@@ -1,13 +1,13 @@
 /**
- * Score hero (docs/DESIGN.md §6.2) — OVERALL SEO SCORE mono label, big count-up
- * readout, /100, grade badge, 4dp score bar, one-line summary. Count-up respects
- * the user's reduce-motion preference.
+ * Score hero — radial gauge (SVG) with count-up readout, grade badge and a
+ * one-line summary. Count-up respects the user's reduce-motion preference.
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useTheme, gradeColor } from '../theme';
 import { GradeBadge } from './common/GradeBadge';
+import { ScoreRing } from './ScoreRing';
 
 interface ScoreHeroProps {
   score: number;
@@ -54,34 +54,46 @@ function useCountUp(target: number, duration = 800): number {
 }
 
 export function ScoreHero({ score, grade, summary }: ScoreHeroProps) {
-  const { palette, typography, radius, sizes } = useTheme();
+  const { palette, typography, radius, shadows } = useTheme();
+  const { width } = useWindowDimensions();
   const color = gradeColor(grade, palette);
   const shown = useCountUp(score);
+  const wide = width >= 560;
+  const ringSize = wide ? 200 : 168;
 
   return (
     <View
-      style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.stroke, borderRadius: radius.hero }]}
+      style={[
+        styles.card,
+        {
+          backgroundColor: palette.surface,
+          borderColor: palette.stroke,
+          borderRadius: radius.hero,
+          ...shadows.raised(palette),
+        },
+      ]}
       accessible
       accessibilityLabel={`Overall SEO score ${score} out of 100, grade ${grade}`}
       testID="score-hero"
     >
-      <Text style={[styles.label, { fontFamily: typography.fonts.mono, color: palette.textSecondary }]}>
-        OVERALL SEO SCORE
-      </Text>
-      <View style={styles.readoutRow}>
-        <Text style={[styles.score, { fontFamily: typography.fonts.monoBold, color: palette.text }]}>{shown}</Text>
-        <Text style={[styles.outOf, { fontFamily: typography.fonts.body, color: palette.textTertiary }]}>/100</Text>
-        <GradeBadge grade={grade} />
+      <View style={[styles.row, wide && styles.rowWide]}>
+        <ScoreRing score={score} color={color} size={ringSize} strokeWidth={14}>
+          <Text style={[styles.score, { fontFamily: typography.fonts.monoBold, color: palette.text }]}>{shown}</Text>
+          <Text style={[styles.outOf, { fontFamily: typography.fonts.body, color: palette.textTertiary }]}>of 100</Text>
+        </ScoreRing>
+
+        <View style={[styles.copy, wide && styles.copyWide]}>
+          <Text style={[styles.label, { fontFamily: typography.fonts.mono, color: palette.textSecondary }]}>
+            OVERALL SEO SCORE
+          </Text>
+          <View style={styles.gradeRow}>
+            <GradeBadge grade={grade} />
+          </View>
+          {summary ? (
+            <Text style={[styles.summary, { fontFamily: typography.fonts.body, color: palette.textSecondary }]}>{summary}</Text>
+          ) : null}
+        </View>
       </View>
-      <View style={[styles.track, { backgroundColor: palette.surfaceAlt }]}>
-        <View
-          style={[styles.fill, { backgroundColor: color, width: `${Math.max(0, Math.min(100, score))}%` }]}
-          testID="score-bar"
-        />
-      </View>
-      {summary ? (
-        <Text style={[styles.summary, { fontFamily: typography.fonts.body, color: palette.textSecondary }]}>{summary}</Text>
-      ) : null}
     </View>
   );
 }
@@ -91,39 +103,45 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 20,
   },
+  row: {
+    alignItems: 'center',
+  },
+  rowWide: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 28,
+  },
+  copy: {
+    alignItems: 'center',
+    marginTop: 16,
+  },
+  copyWide: {
+    flex: 1,
+    alignItems: 'flex-start',
+    marginTop: 0,
+  },
+  score: {
+    fontSize: 42,
+    lineHeight: 46,
+  },
+  outOf: {
+    fontSize: 14,
+    lineHeight: 18,
+    marginTop: 2,
+  },
   label: {
     fontSize: 11,
     lineHeight: 14,
-    letterSpacing: 1.2,
+    letterSpacing: 1.4,
+    textAlign: 'center',
+  },
+  gradeRow: {
+    marginTop: 10,
     marginBottom: 8,
-  },
-  readoutRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-  },
-  score: {
-    fontSize: 40,
-    lineHeight: 44,
-    marginRight: 6,
-  },
-  outOf: {
-    fontSize: 15,
-    lineHeight: 21,
-    marginRight: 12,
-  },
-  track: {
-    height: 4,
-    borderRadius: 2,
-    marginTop: 14,
-    overflow: 'hidden',
-  },
-  fill: {
-    height: '100%',
-    borderRadius: 2,
   },
   summary: {
     fontSize: 15,
     lineHeight: 21,
-    marginTop: 12,
+    textAlign: 'center',
   },
 });

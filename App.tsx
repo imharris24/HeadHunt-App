@@ -1,6 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { BackHandler } from 'react-native';
 import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from './src/theme';
 import { useHeadhuntFonts } from './src/theme/fonts';
 import { useScanStore } from './src/store/scanStore';
@@ -9,7 +10,7 @@ import { initScanStore } from './src/store/scanStore';
 import { openNativeDb } from './src/data/source/local/nativeDb';
 import { createScanRepository } from './src/data/repository/scanRepository';
 import { makeWebViewAcquirer } from './src/data/source/web/acquirer';
-import { HomeScreen } from './src/screens/HomeScreen';
+import { MainTabs } from './src/screens/MainTabs';
 import { ScanScreen } from './src/screens/ScanScreen';
 import { ResultScreen } from './src/screens/ResultScreen';
 import { ErrorScreen } from './src/screens/ErrorScreen';
@@ -38,8 +39,8 @@ export default function App() {
     useHistoryStore.getState().refresh();
   }, []);
 
-  // docs/ROUTES.md §6: back cancels a running scan, returns Home from result
-  // and error; HOME exits the app (default).
+  // Back cancels a running scan, returns Home from result and error; HOME
+  // exits the app (default).
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       const state = useScanStore.getState().ui.stage;
@@ -57,7 +58,7 @@ export default function App() {
   let screen: React.ReactNode;
   switch (ui.stage) {
     case 'Idle':
-      screen = <HomeScreen />;
+      screen = <MainTabs />;
       break;
     case 'Validating':
     case 'Preflight':
@@ -75,9 +76,11 @@ export default function App() {
   }
 
   return (
-    <ThemeProvider>
-      <StatusBar style="auto" />
-      {screen}
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <StatusBar style="auto" />
+        {screen}
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }

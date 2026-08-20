@@ -9,23 +9,24 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  card: 10,
-  field: 8,
-  chip: 6,
-  hero: 14,
+  card: 18,
+  field: 14,
+  chip: 10,
+  hero: 26,
   pill: 999,
 } as const;
 
 export const gutters = {
-  horizontal: 16,
-  vertical: 20,
+  horizontal: 20,
+  vertical: 24,
 } as const;
 
 export const sizes = {
-  searchBarHeight: 56,
+  searchBarHeight: 58,
   touchTarget: 48,
-  scoreBarHeight: 4,
-  rowBarHeight: 2,
+  scoreBarHeight: 6,
+  rowBarHeight: 3,
   railWidth: 4,
-  avatar: 40,
+  avatar: 44,
+  contentMaxWidth: 680,
 } as const;

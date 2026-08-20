@@ -9,15 +9,14 @@
     "scheme": "headhunt",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.headhunt.mobile"
+      "bundleIdentifier": "com.peachxtechnologies.headhunt"
     },
     "android": {
-      "package": "app.headhunt.mobile",
+      "package": "com.peachxtechnologies.headhunt",
       "adaptiveIcon": {
-        "backgroundColor": "#FBFBF3",
+        "backgroundColor": "#FCF8E8",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "monochromeImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -27,7 +26,22 @@
     "plugins": [
       "expo-font",
       "expo-sqlite",
-      "./plugins/withCleartextTraffic"
+      "./plugins/withCleartextTraffic",
+      "./plugins/withThemeSystemBars",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FBFBF3",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#121206",
+            "image": "./assets/splash-icon-dark.png",
+            "imageWidth": 200
+          }
+        }
+      ]
     ]
   }
 }

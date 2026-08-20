@@ -93,3 +93,26 @@ export function gradeColor(grade: string, palette: Palette): string {
   if (grade.startsWith('D')) return palette.caution;
   return palette.danger;
 }
+
+export type ProgressTone = 'ok' | 'warn' | 'bad';
+
+/**
+ * Map a percentage (0–100) to a green → yellow → red tone.
+ * >= 80 green, >= 50 yellow, else red.
+ */
+export function progressTone(pct: number): ProgressTone {
+  if (pct >= 80) return 'ok';
+  if (pct >= 50) return 'warn';
+  return 'bad';
+}
+
+export function progressColor(pct: number, palette: Palette): string {
+  switch (progressTone(pct)) {
+    case 'ok':
+      return palette.ok;
+    case 'warn':
+      return palette.caution;
+    default:
+      return palette.danger;
+  }
+}

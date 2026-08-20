@@ -108,6 +108,8 @@ export interface Snapshot {
     rssUrl: string | null;
     ampUrl: string | null;
     manifestUrl: string | null;
+    hasPreconnect: boolean;
+    preconnectCount: number;
     https: boolean;
     hsts: boolean;
     xFrameOptions: boolean;
@@ -144,6 +146,8 @@ export interface Snapshot {
       withAlt: number;
       withoutAlt: number;
       lazyLoaded: number;
+      oversized: number;
+      withDimensions: number;
       altCoverage: number;
     };
   };

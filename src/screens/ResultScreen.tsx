@@ -1,19 +1,31 @@
 /**
- * Result screen (docs/DESIGN.md §6.2–§6.7, docs/ROUTES.md) — score hero,
- * quick stats, category breakdown, recommendations, ad host, metadata row.
- * Shared by fresh scans and history re-opens.
+ * Result screen — report layout. Top of the page carries the essentials
+ * (score gauge, site meta, quick stats, social preview); scrolling reveals the
+ * detail: headings, content, links, images, the category breakdown,
+ * recommendations, then deep technical signals. No ads.
  */
 
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 import { useScan } from '../hooks/useScan';
 import { ScoreHero } from '../components/ScoreHero';
 import { QuickStats } from '../components/QuickStats';
 import { CategoryList } from '../components/CategoryList';
 import { RecCard } from '../components/RecCard';
-import { AdHost } from '../components/AdHost';
+import { FaviconAvatar } from '../components/FaviconAvatar';
+import { SocialPreview } from '../components/report/SocialPreview';
+import { HeadingOutline } from '../components/report/HeadingOutline';
+import { ContentInsights } from '../components/report/ContentInsights';
+import { LinkReport } from '../components/report/LinkReport';
+import { ImageReport } from '../components/report/ImageReport';
+import { SecurityChecklist } from '../components/report/SecurityChecklist';
+import { PerformanceReport } from '../components/report/PerformanceReport';
+import { SchemaReport } from '../components/report/SchemaReport';
+import { MetaInspector } from '../components/report/MetaInspector';
+import { hostOf } from '../data/source/local/scanMapper';
 import { formatLatency } from '../utils/format';
 import type { Report } from '../domain/model/types';
 
@@ -22,61 +34,137 @@ interface ResultScreenProps {
 }
 
 export function ResultScreen({ report }: ResultScreenProps) {
-  const { palette, typography, radius } = useTheme();
+  const { palette, typography, radius, sizes, shadows } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const { goHome } = useScan();
   const redirected = report.finalUrl !== report.url;
   const cms = report.snapshot.basic.cms;
+  const host = hostOf(report.url) ?? report.url;
+  const contentMaxWidth = Math.min(width - 40, sizes.contentMaxWidth);
 
   return (
     <View style={[styles.container, { backgroundColor: palette.background }]}>
-      <View style={styles.topBar}>
+      <View style={[styles.topBar, { paddingTop: insets.top + 6 }]}>
         <Pressable
           onPress={goHome}
           hitSlop={12}
-          style={({ pressed }) => [styles.back, { opacity: pressed ? 0.6 : 1 }]}
+          style={({ pressed }) => [styles.back, { backgroundColor: palette.surface, borderRadius: radius.pill, opacity: pressed ? 0.6 : 1 }]}
           accessibilityRole="button"
           accessibilityLabel="Back to home"
           testID="back-home"
         >
           <Feather name="arrow-left" size={22} color={palette.text} />
         </Pressable>
-        <Text style={[styles.topTitle, { fontFamily: typography.fonts.display, color: palette.text }]}>Report</Text>
+        <Text style={[styles.topTitle, { fontFamily: typography.fonts.displayBold, color: palette.text }]}>Report</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <ScoreHero score={report.overallScore} grade={report.grade} summary={report.summary} />
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={[styles.content, { width: contentMaxWidth }]}>
+          <ScoreHero score={report.overallScore} grade={report.grade} summary={report.summary} />
 
-        <View style={[styles.meta, { backgroundColor: palette.surface, borderColor: palette.stroke, borderRadius: radius.card }]}>
-          <Text style={[styles.metaUrl, { fontFamily: typography.fonts.mono, color: palette.textSecondary }]} numberOfLines={2}>
-            {report.url}
-          </Text>
-          <View style={styles.metaRow}>
-            {redirected ? (
-              <View style={[styles.chip, { backgroundColor: palette.accent }]}>
-                <Text style={[styles.chipText, { fontFamily: typography.fonts.mono, color: palette.onAccent }]}>Redirected ↗</Text>
+          <View
+            style={[
+              styles.meta,
+              { backgroundColor: palette.surface, borderColor: palette.stroke, borderRadius: radius.card, ...shadows.card(palette) },
+            ]}
+          >
+            <FaviconAvatar host={host} size={52} />
+            <View style={styles.metaMain}>
+              <Text style={[styles.metaHost, { fontFamily: typography.fonts.bodySemiBold, color: palette.text }]} numberOfLines={1}>
+                {host}
+              </Text>
+              <Text style={[styles.metaUrl, { fontFamily: typography.fonts.mono, color: palette.textSecondary }]} numberOfLines={2}>
+                {report.url}
+              </Text>
+              <View style={styles.chipRow}>
+                <View style={[styles.chip, { backgroundColor: palette.surfaceAlt, borderRadius: radius.chip }]}>
+                  <Text style={[styles.chipText, { fontFamily: typography.fonts.mono, color: palette.textSecondary }]}>
+                    HTTP {report.httpStatus ?? '—'}
+                  </Text>
+                </View>
+                <View style={[styles.chip, { backgroundColor: palette.surfaceAlt, borderRadius: radius.chip }]}>
+                  <Text style={[styles.chipText, { fontFamily: typography.fonts.mono, color: palette.textSecondary }]}>
+                    {formatLatency(report.fetchTimeMs)}
+                  </Text>
+                </View>
+                {cms ? (
+                  <View style={[styles.chip, { backgroundColor: palette.surfaceAlt, borderRadius: radius.chip }]}>
+                    <Text style={[styles.chipText, { fontFamily: typography.fonts.mono, color: palette.textSecondary }]} numberOfLines={1}>
+                      {cms}
+                    </Text>
+                  </View>
+                ) : null}
+                {redirected ? (
+                  <View style={[styles.chip, { backgroundColor: palette.accent, borderRadius: radius.chip }]}>
+                    <Feather name="arrow-up-right" size={11} color={palette.onAccent} />
+                    <Text style={[styles.chipText, { fontFamily: typography.fonts.mono, color: palette.onAccent }]}>Redirected</Text>
+                  </View>
+                ) : null}
               </View>
-            ) : null}
-            <Text style={[styles.metaText, { fontFamily: typography.fonts.mono, color: palette.textTertiary }]}>
-              HTTP {report.httpStatus ?? '—'} · {formatLatency(report.fetchTimeMs)}
-              {cms ? ` · ${cms}` : ''}
-            </Text>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { fontFamily: typography.fonts.display, color: palette.text }]}>Quick stats</Text>
+            <QuickStats stats={report.quickStats} />
+          </View>
+
+          <View style={styles.section}>
+            <SocialPreview snapshot={report.snapshot} />
+          </View>
+
+          {report.recommendations.length > 0 ? (
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { fontFamily: typography.fonts.display, color: palette.text }]}>Recommendations</Text>
+              {report.recommendations.map((rec, index) => (
+                <View key={`${rec.category}-${index}`} style={styles.recSpacing}>
+                  <RecCard recommendation={rec} index={index} />
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { fontFamily: typography.fonts.display, color: palette.text }]}>Breakdown</Text>
+            <CategoryList report={report} />
+          </View>
+
+          <View style={styles.section}>
+            <PerformanceReport snapshot={report.snapshot} />
+          </View>
+
+          <View style={styles.section}>
+            <SecurityChecklist snapshot={report.snapshot} />
+          </View>
+
+          <View style={styles.section}>
+            <HeadingOutline snapshot={report.snapshot} />
+          </View>
+
+          <View style={styles.section}>
+            <ContentInsights snapshot={report.snapshot} />
+          </View>
+
+          <View style={styles.section}>
+            <LinkReport snapshot={report.snapshot} />
+          </View>
+
+          <View style={styles.section}>
+            <ImageReport snapshot={report.snapshot} />
+          </View>
+
+          <View style={styles.section}>
+            <SchemaReport snapshot={report.snapshot} />
+          </View>
+
+          <View style={styles.section}>
+            <MetaInspector snapshot={report.snapshot} />
           </View>
         </View>
-
-        <QuickStats stats={report.quickStats} />
-
-        <CategoryList report={report} />
-
-        {report.recommendations.length > 0 ? (
-          <View style={styles.recSection}>
-            <Text style={[styles.sectionTitle, { fontFamily: typography.fonts.display, color: palette.text }]}>Recommendations</Text>
-            {report.recommendations.map((rec, index) => (
-              <RecCard key={`${rec.category}-${index}`} recommendation={rec} index={index} />
-            ))}
-          </View>
-        ) : null}
-
-        <AdHost />
       </ScrollView>
     </View>
   );
@@ -89,60 +177,73 @@ const styles = StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 20,
+    paddingHorizontal: 20,
     paddingBottom: 12,
   },
   back: {
-    width: 40,
-    height: 40,
+    width: 42,
+    height: 42,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
+    marginRight: 12,
   },
   topTitle: {
-    fontSize: 22,
-    lineHeight: 26,
+    fontSize: 24,
+    lineHeight: 30,
   },
   scroll: {
-    paddingHorizontal: 16,
-    paddingBottom: 32,
+    paddingHorizontal: 20,
+  },
+  content: {
+    alignSelf: 'center',
+    paddingBottom: 8,
   },
   meta: {
-    borderWidth: 1,
-    padding: 12,
-    marginTop: 12,
-  },
-  metaUrl: {
-    fontSize: 13,
-    lineHeight: 16,
-  },
-  metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
+    padding: 16,
+    marginTop: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  metaMain: {
+    flex: 1,
+    marginLeft: 14,
+  },
+  metaHost: {
+    fontSize: 17,
+    lineHeight: 22,
+  },
+  metaUrl: {
+    fontSize: 12,
+    lineHeight: 16,
+    marginTop: 2,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 10,
   },
   chip: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-    marginRight: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    gap: 4,
   },
   chipText: {
     fontSize: 11,
     lineHeight: 14,
-    fontWeight: '700',
   },
-  metaText: {
-    fontSize: 11,
-    lineHeight: 14,
-  },
-  recSection: {
-    marginTop: 8,
+  section: {
+    marginTop: 22,
   },
   sectionTitle: {
-    fontSize: 22,
-    lineHeight: 26,
-    marginBottom: 8,
+    fontSize: 24,
+    lineHeight: 30,
+    marginBottom: 14,
+  },
+  recSpacing: {
+    marginBottom: 10,
   },
 });

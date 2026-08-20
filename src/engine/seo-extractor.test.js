@@ -78,6 +78,8 @@ describe('seo-extractor', () => {
     expect(snapshot.technical.fetchTimeMs).toBe(420);
     expect(snapshot.technical.httpStatus).toBe(200);
     expect(snapshot.technical.serverInfo).toBe('test-server');
+    expect(snapshot.technical.hasPreconnect).toBe(false);
+    expect(snapshot.technical.preconnectCount).toBe(0);
 
     // Headings
     expect(snapshot.headings.counts.h1).toBe(1);
@@ -89,6 +91,10 @@ describe('seo-extractor', () => {
     expect(snapshot.images.counts.withAlt).toBe(1);
     expect(snapshot.images.counts.withoutAlt).toBe(2);
     expect(snapshot.images.counts.altCoverage).toBe(33);
+    // No width/height attributes in the fixture → all three are dimension-less.
+    expect(snapshot.images.counts.withDimensions).toBe(0);
+    expect(snapshot.images.counts.oversized).toBe(3);
+    expect(snapshot.images.oversized).toHaveLength(3);
 
     // Links
     expect(snapshot.links.counts.internal).toBe(1);
@@ -130,6 +136,15 @@ describe('seo-extractor', () => {
     const doc = makeDoc('<html><body><a href="/wp-content/uploads/x">wp</a></body></html>');
     const snapshot = extractSnapshot(doc, 'https://example.com/cms');
     expect(snapshot.basic.cms).toBe('WordPress');
+  });
+
+  it('detects preconnect / dns-prefetch hints', () => {
+    const doc = makeDoc(
+      '<html><head><link rel="preconnect" href="https://fonts.gstatic.com"><link rel="dns-prefetch" href="//cdn.example.com"></head><body><p>hi</p></body></html>',
+    );
+    const snapshot = extractSnapshot(doc, 'https://example.com/pre');
+    expect(snapshot.technical.hasPreconnect).toBe(true);
+    expect(snapshot.technical.preconnectCount).toBe(2);
   });
 
   it('reports missing title and meta description as null', () => {

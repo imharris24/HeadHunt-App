@@ -27,10 +27,12 @@ export function EmptyState({ title = 'No hunts yet', hint = 'Paste a URL above t
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 32,
+    paddingVertical: 48,
+    minHeight: 220,
   },
   glyphRing: {
     width: 64,
