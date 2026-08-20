@@ -22,6 +22,7 @@ export function SearchBar({ value, onChangeText, onSubmit, placeholder = 'Paste 
 
   return (
     <View
+      collapsable={false}
       style={[
         styles.container,
         {
