@@ -13,9 +13,10 @@ interface ScoreHeroProps {
   score: number;
   grade: string;
   summary: string;
+  isFromHistory?: boolean;
 }
 
-function useCountUp(target: number, duration = 800): number {
+function useCountUp(target: number, trigger?: number, duration = 800): number {
   const [value, setValue] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   const raf = useRef<ReturnType<typeof requestAnimationFrame> | null>(null);
@@ -48,16 +49,17 @@ function useCountUp(target: number, duration = 800): number {
     return () => {
       if (raf.current) cancelAnimationFrame(raf.current);
     };
-  }, [target, duration, reduceMotion]);
+  }, [target, duration, reduceMotion, trigger]);
 
   return value;
 }
 
-export function ScoreHero({ score, grade, summary }: ScoreHeroProps) {
+export function ScoreHero({ score, grade, summary, isFromHistory }: ScoreHeroProps) {
   const { palette, typography, radius, shadows } = useTheme();
   const { width } = useWindowDimensions();
   const color = gradeColor(grade, palette);
-  const shown = useCountUp(score);
+  const historyTrigger = isFromHistory ? Date.now() : 0;
+  const shown = useCountUp(score, historyTrigger);
   const wide = width >= 560;
   const ringSize = wide ? 200 : 168;
 

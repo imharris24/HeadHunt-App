@@ -11,6 +11,7 @@ import { openNativeDb } from './src/data/source/local/nativeDb';
 import { createScanRepository } from './src/data/repository/scanRepository';
 import { makeWebViewAcquirer } from './src/data/source/web/acquirer';
 import { initializeAds } from './src/data/ads/adManager';
+import { initNetworkQualityMonitor } from './src/data/source/web/networkQuality';
 import { MainTabs } from './src/screens/MainTabs';
 import { ScanScreen } from './src/screens/ScanScreen';
 import { ResultScreen } from './src/screens/ResultScreen';
@@ -41,6 +42,7 @@ export default function App() {
     if (Platform.OS === 'android') {
       initializeAds();
     }
+    initNetworkQualityMonitor();
   }, []);
 
   // Back cancels a running scan, returns Home from result and error; HOME

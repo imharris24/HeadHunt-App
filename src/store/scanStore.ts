@@ -9,6 +9,8 @@
 import { create } from 'zustand';
 import { validateUrl } from '../domain/validate/validateUrl';
 import { buildReport } from '../domain/score/seoScorer';
+import * as Haptics from 'expo-haptics';
+import { getNetworkConfig } from '../data/source/web/networkQuality';
 import type { Report, ScanError, ScanUiState, Snapshot } from '../domain/model/types';
 
 export type AcquireResult = { ok: true; snapshot: Snapshot } | { ok: false; error: ScanError };
@@ -17,6 +19,16 @@ export interface AcquireInput {
   url: string;
   signal: AbortSignal;
   onStage: (stage: 'Preflight' | 'Loading' | 'Extracting') => void;
+  networkConfig?: {
+    loadTimeoutMs: number;
+    preflightTimeoutMs: number;
+    extractionTimeoutMs: number;
+    maxLinks: number;
+    maxImages: number;
+    maxHtmlBytes: number;
+    settleDelayMs: number;
+    spaExtraDelayMs: number;
+  };
 }
 
 export type AcquisitionRunner = (input: AcquireInput) => Promise<AcquireResult>;
@@ -64,6 +76,7 @@ export const useScanStore = create<ScanStoreState>()((set, get) => ({
     set({ lastInput: raw });
     const validated = validateUrl(raw);
     if (!validated.ok) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       set({
         ui: { stage: 'Error', url: raw, error: { code: 'INVALID_URL', message: validated.reason } },
       });
@@ -71,6 +84,7 @@ export const useScanStore = create<ScanStoreState>()((set, get) => ({
     }
 
     const url = validated.normalizedUrl;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     set({ ui: { stage: 'Validating', url } });
 
     const controller = new AbortController();
@@ -87,9 +101,12 @@ export const useScanStore = create<ScanStoreState>()((set, get) => ({
 
     set({ ui: { stage: 'Preflight', url } });
 
+    // Get network-adaptive configuration
+    const networkConfig = getNetworkConfig();
+
     let result: AcquireResult;
     try {
-      result = await deps.acquire({ url, signal: controller.signal, onStage });
+      result = await deps.acquire({ url, signal: controller.signal, onStage, networkConfig });
     } catch (err) {
       if (controller.signal.aborted) {
         if (activeController === controller) activeController = null;
@@ -113,6 +130,7 @@ export const useScanStore = create<ScanStoreState>()((set, get) => ({
     if (activeController === controller) activeController = null;
 
     if (!result.ok) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       set({ ui: { stage: 'Error', url, error: result.error } });
       return;
     }
@@ -130,8 +148,10 @@ export const useScanStore = create<ScanStoreState>()((set, get) => ({
         set({ ui: { stage: 'Idle' } });
         return;
       }
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       set({ ui: { stage: 'Success', report } });
     } catch (err) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       const error: ScanError = {
         code: 'UNKNOWN',
         message: err instanceof Error ? err.message : 'Unexpected error',

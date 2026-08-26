@@ -3,10 +3,11 @@
  * filled primary scan button. Primary-tinted focus state with a soft glow.
  */
 
-import React, { useState } from 'react';
-import { StyleSheet, TextInput, View, Pressable } from 'react-native';
+import React, { useState, useMemo } from 'react';
+import { StyleSheet, TextInput, View, Pressable, Text } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../theme';
+import { validateUrl } from '../domain/validate/validateUrl';
 
 interface SearchBarProps {
   value: string;
@@ -19,6 +20,14 @@ interface SearchBarProps {
 export function SearchBar({ value, onChangeText, onSubmit, placeholder = 'Paste a URL to hunt its SEO…', disabled }: SearchBarProps) {
   const { palette, typography, radius, sizes, shadows } = useTheme();
   const [focused, setFocused] = useState(false);
+  
+  const validation = useMemo(() => {
+    if (!value.trim()) return null;
+    return validateUrl(value);
+  }, [value]);
+
+  const isValid = validation?.ok === true;
+  const showValidation = value.trim().length > 0 && !disabled;
 
   return (
     <View
@@ -67,19 +76,28 @@ export function SearchBar({ value, onChangeText, onSubmit, placeholder = 'Paste 
           <Feather name="x" size={18} color={palette.textTertiary} />
         </Pressable>
       ) : null}
+      {showValidation && (
+        <View style={styles.validation} accessibilityElementsHidden>
+          <Feather
+            name={isValid ? 'check-circle' : 'alert-circle'}
+            size={18}
+            color={isValid ? palette.ok : palette.danger}
+          />
+        </View>
+      )}
       <Pressable
         onPress={onSubmit}
-        disabled={disabled}
+        disabled={disabled || !isValid}
         style={({ pressed }) => [
           styles.submit,
           {
             backgroundColor: pressed ? palette.primaryPressed : palette.primary,
             borderRadius: radius.field,
-            opacity: disabled ? 0.5 : 1,
+            opacity: disabled || !isValid ? 0.5 : 1,
           },
         ]}
         accessibilityRole="button"
-        accessibilityLabel="Scan"
+        accessibilityLabel={isValid ? 'Scan' : 'Enter a valid URL to scan'}
         testID="scan-button"
       >
         <Feather name="arrow-right" size={22} color={palette.onPrimary} />
@@ -112,6 +130,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   clear: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 4,
+  },
+  validation: {
     width: 32,
     height: 32,
     alignItems: 'center',

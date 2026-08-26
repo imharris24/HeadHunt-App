@@ -24,6 +24,7 @@ export interface ExtractionMeta {
 
 export type ExtractorEvent =
   | { kind: 'settle'; spa: boolean }
+  | { kind: 'mutation-settled'; spa: boolean }
   | { kind: 'result'; snapshot: Snapshot }
   | { kind: 'error'; error: ScanError };
 
@@ -62,12 +63,36 @@ export function buildSettleProbe(): string {
   ].join('\n');
 }
 
+/** Builds a mutation observer script to wait for dynamic content to stabilize. */
+export function buildMutationObserver(): string {
+  return [
+    '(function () {',
+    '  var observer = new MutationObserver(function () {',
+    '    clearTimeout(window.__hhMutationTimer);',
+    '    window.__hhMutationTimer = setTimeout(function () {',
+    '      var spa = !!(window.__NEXT_DATA__ || document.querySelector(\'#__next\') || document.querySelector(\'#__nuxt\'));',
+    '      if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {',
+    '        window.ReactNativeWebView.postMessage(JSON.stringify({ __hhKind: "mutation-settled", spa: spa }));',
+    '      }',
+    '      observer.disconnect();',
+    '    }, 500);',
+    '  });',
+    '  observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });',
+    '  setTimeout(function () { observer.disconnect(); }, 8000);',
+    '})();',
+  ].join('\n');
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function isSettleMessage(parsed: unknown): parsed is { __hhKind: 'settle'; spa: boolean } {
   return isRecord(parsed) && parsed.__hhKind === 'settle';
+}
+
+function isMutationSettledMessage(parsed: unknown): parsed is { __hhKind: 'mutation-settled'; spa: boolean } {
+  return isRecord(parsed) && parsed.__hhKind === 'mutation-settled';
 }
 
 function isErrorPayload(parsed: unknown): parsed is { error: string; message?: string } {
@@ -115,6 +140,10 @@ export function parseExtractorMessage(raw: string): ExtractorEvent {
 
   if (isSettleMessage(parsed)) {
     return { kind: 'settle', spa: parsed.spa === true };
+  }
+
+  if (isMutationSettledMessage(parsed)) {
+    return { kind: 'mutation-settled', spa: parsed.spa === true };
   }
 
   if (isErrorPayload(parsed)) {

@@ -38,7 +38,8 @@ export function ResultScreen({ report }: ResultScreenProps) {
   const { palette, typography, radius, sizes, shadows } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { goHome } = useScan();
+  const { goHome, ui } = useScan();
+  const isFromHistory = ui.stage === 'Success' && ui.isFromHistory === true;
   const redirected = report.finalUrl !== report.url;
   const cms = report.snapshot.basic.cms;
   const host = hostOf(report.url) ?? report.url;
@@ -86,7 +87,7 @@ export function ResultScreen({ report }: ResultScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.content, { width: contentMaxWidth }]}>
-          <ScoreHero score={report.overallScore} grade={report.grade} summary={report.summary} />
+          <ScoreHero score={report.overallScore} grade={report.grade} summary={report.summary} isFromHistory={isFromHistory} />
 
           <View
             style={[
