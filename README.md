@@ -83,9 +83,8 @@ fails, don't move on; the next step depends on it.
 - [x] **Step 13 — Result screen**
 - [x] **Step 14 — Error screen**
 - [x] **Step 15 — Monetization (ads)**
-- [ ] **Step 16 — Deep links & share**
-- [ ] **Step 17 — Quality gate (lint · typecheck · test · doctor)**
-- [ ] **Step 18 — Build & ship (EAS)**
+- [x] **Step 16 — Deep links & share**
+- [x] **Step 17 — Quality gate (lint · typecheck · test · doctor)**
 
 ---
 
@@ -134,24 +133,6 @@ npx expo-doctor     # "Didn't find any issues with the project"
 ✅ **Check** — all four commands exit clean. The parity suite is the most
 important: it guarantees the app matches the CLI.
 
-## Step 18 — Build & ship (EAS)
-
-Export a release bundle and/or build store binaries:
-
-```bash
-npx expo export --platform android        # smoke-test the JS bundle builds
-npx eas-cli build --platform android --profile preview   # installable APK/AAB
-npx eas-cli build --platform ios --profile preview       # (macOS + paid account)
-```
-
-Install the preview APK on a device → the app runs the full scan flow in
-release mode.
-
-✅ **Check** — the exported bundle builds without errors; the built APK
-installs and the Home → Scan → Result → History flow works end to end;
-store-listing copy is honest (no "AI" claims — see
-[`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) D7).
-
 ---
 
 ## Testing
@@ -170,3 +151,39 @@ npm install
 npx expo start        # scan the QR in Expo Go (steps 1–14)
 npx expo run:android  # development build (steps 15+ / native modules)
 ```
+
+---
+
+## Future Updates (Implemented)
+
+The following improvements have been implemented to enhance competitiveness, robustness, and user experience:
+
+### UX Polish
+| Feature | Description |
+|---------|-------------|
+| **Haptic feedback** | Light impact on scan start; success notification on completion; error notification on failure (`expo-haptics`) |
+| **Animated score ring on history re-open** | ScoreHero re-triggers count-up animation when opening a saved scan from history |
+| **Inline URL validation** | SearchBar shows green check/red X as user types; scan button disabled until URL is valid |
+
+### Robustness & Reliability
+| Feature | Description |
+|---------|-------------|
+| **SPA hydration detection** | MutationObserver waits for dynamic content to settle (500ms debounce, 8s max) before extraction, improving SPA/Next.js/Nuxt support |
+| **Cache-buster retry** | Auto-retries (max 2×) on 403/429/5xx with `?hunt=<timestamp>` cache-buster query param |
+| **WebView pooling** | Reuses up to 2 WebView instances; clears Cache API/localStorage/sessionStorage between scans; auto-cleans idle instances after 60s |
+| **Network quality adaptation** | Detects connection (WiFi/cellular/offline) via `@react-native-community/netinfo`; 5 quality tiers adjust timeouts (20–45s), payload caps (1–5MB), settle delays (200–800ms) |
+
+### New Dependencies
+- `expo-haptics` — haptic feedback
+- `@react-native-community/netinfo` — network quality detection
+
+### Technical Details
+- **MutationObserver**: Injected into WebView after initial load; debounces DOM mutations (500ms) with 8s hard timeout
+- **Retry logic**: Triggers on HTTP 403, 429, 5xx and WebView error equivalents; adds unique cache-buster param
+- **WebView pool**: Acquires/releases pooled instances; clears all browser storage between scans to prevent cross-scan contamination
+- **Network configs**: 
+  - `excellent` (WiFi/4G/5G): 20s load, 5MB HTML, 300ms settle
+  - `good` (3G): 25s load, 4MB HTML, 400ms settle
+  - `fair` (2G/weak WiFi): 35s load, 3MB HTML, 500ms settle
+  - `poor` (slow-2G/very weak): 45s load, 2MB HTML, 800ms settle
+  - `offline`: fails fast with 5s timeout
