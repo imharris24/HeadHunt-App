@@ -82,56 +82,12 @@ fails, don't move on; the next step depends on it.
 - [x] **Step 12 — Scanning screen**
 - [x] **Step 13 — Result screen**
 - [x] **Step 14 — Error screen**
-- [ ] **Step 15 — Monetization (ads)**
+- [x] **Step 15 — Monetization (ads)**
 - [ ] **Step 16 — Deep links & share**
 - [ ] **Step 17 — Quality gate (lint · typecheck · test · doctor)**
 - [ ] **Step 18 — Build & ship (EAS)**
 
 ---
-## Step 15 — Monetization (ads)
-
-> ⚠️ `react-native-google-mobile-ads` does **not** run in Expo Go — it needs a
-> development build.
-
-```bash
-npx expo install react-native-google-mobile-ads expo-dev-client
-```
-
-Add the config plugin to `app.json` (test IDs shown):
-
-```json
-{
-  "expo": {
-    "plugins": [
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
-        }
-      ]
-    ]
-  }
-}
-```
-
-- `src/data/ads/adManager.ts` — load a banner **on demand** right after
-  `Success` commits; `TestIds.BANNER` in dev.
-- `src/data/ads/frequencyCapStore.ts` — AsyncStorage counters:
-  ≤ 1 ad/scan, ≤ 6/hour, ≤ 40/day.
-- **Fallback:** 2s budget — if the ad isn't ready, show the result anyway.
-- `AdHost` renders only on the result state after a successful scan — never on
-  home, loading, or error.
-
-Build and run the dev client:
-
-```bash
-npx expo run:android        # or: eas build --profile development --platform android
-```
-
-✅ **Check** — after a successful scan the `Sponsored` banner appears; on home,
-loading and error screens there is no ad; rapid repeat scans stop showing ads
-once the hourly cap is hit; a failed ad load still shows the result.
 
 ## Step 16 — Deep links & share
 
@@ -163,10 +119,6 @@ Linking.addEventListener('url', ({ url }) => handleLink(url));
 adb shell am start -a android.intent.action.VIEW -d "headhunt://scan?url=https%3A%2F%2Fexample.com"
 # app opens and starts scanning example.com
 ```
-
-iOS simulator: `xcrun simctl openurl booted "headhunt://scan?url=https%3A%2F%2Fexample.com"`.
-Sharing a URL from the browser pre-fills the search bar and does **not**
-auto-scan.
 
 ## Step 17 — Quality gate (lint · typecheck · test · doctor)
 
