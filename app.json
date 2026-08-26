@@ -41,6 +41,12 @@
             "imageWidth": 200
           }
         }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-4954868264164761~5115626658"
+        }
       ]
     ]
   }

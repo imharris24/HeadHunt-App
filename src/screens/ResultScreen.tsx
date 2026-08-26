@@ -5,7 +5,7 @@
  * recommendations, then deep technical signals. No ads.
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +27,7 @@ import { SchemaReport } from '../components/report/SchemaReport';
 import { MetaInspector } from '../components/report/MetaInspector';
 import { hostOf } from '../data/source/local/scanMapper';
 import { formatLatency } from '../utils/format';
+import { preloadInterstitialAd, showInterstitialAd } from '../data/ads/adManager';
 import type { Report } from '../domain/model/types';
 
 interface ResultScreenProps {
@@ -42,6 +43,27 @@ export function ResultScreen({ report }: ResultScreenProps) {
   const cms = report.snapshot.basic.cms;
   const host = hostOf(report.url) ?? report.url;
   const contentMaxWidth = Math.min(width - 40, sizes.contentMaxWidth);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadAndShowAd = async () => {
+      await preloadInterstitialAd();
+      if (!mounted) return;
+      
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      
+      if (mounted) {
+        await showInterstitialAd();
+      }
+    };
+
+    loadAndShowAd();
+
+    return () => {
+      mounted = false;
+    };
+  }, [report]);
 
   return (
     <View style={[styles.container, { backgroundColor: palette.background }]}>

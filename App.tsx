@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { BackHandler } from 'react-native';
+import { BackHandler, Platform } from 'react-native';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider } from './src/theme';
@@ -10,6 +10,7 @@ import { initScanStore } from './src/store/scanStore';
 import { openNativeDb } from './src/data/source/local/nativeDb';
 import { createScanRepository } from './src/data/repository/scanRepository';
 import { makeWebViewAcquirer } from './src/data/source/web/acquirer';
+import { initializeAds } from './src/data/ads/adManager';
 import { MainTabs } from './src/screens/MainTabs';
 import { ScanScreen } from './src/screens/ScanScreen';
 import { ResultScreen } from './src/screens/ResultScreen';
@@ -37,6 +38,9 @@ export default function App() {
 
   useEffect(() => {
     useHistoryStore.getState().refresh();
+    if (Platform.OS === 'android') {
+      initializeAds();
+    }
   }, []);
 
   // Back cancels a running scan, returns Home from result and error; HOME
