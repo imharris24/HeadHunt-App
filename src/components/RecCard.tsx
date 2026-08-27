@@ -56,7 +56,7 @@ export function RecCard({ recommendation, index }: RecCardProps) {
               {String(index + 1).padStart(2, '0')}
             </Text>
             <View style={[styles.chip, { backgroundColor: rail }]}>
-              <Text style={[styles.chipText, { fontFamily: typography.fonts.mono, color: palette.onBg }]}>
+              <Text style={[styles.chipText, { fontFamily: typography.fonts.monoBold, color: '#FFFFFF' }]}>
                 {recommendation.priority}
               </Text>
             </View>

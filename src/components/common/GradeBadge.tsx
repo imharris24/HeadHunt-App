@@ -12,24 +12,24 @@ interface GradeBadgeProps {
 }
 
 export function gradeTint(color: string): string {
-  return color.length === 7 ? `${color}66` : color;
+  return color.length === 7 ? `${color}20` : color;
 }
 
 export function GradeBadge({ grade, size = 'md' }: GradeBadgeProps) {
-  const { palette, typography, spacing } = useTheme();
+  const { palette, typography } = useTheme();
   const color = gradeColor(grade, palette);
 
   return (
     <View
       style={[
         styles.badge,
-        { borderColor: gradeTint(color), backgroundColor: gradeTint(color) },
+        { borderColor: color, backgroundColor: gradeTint(color) },
         size === 'sm' ? styles.badgeSm : styles.badgeMd,
       ]}
       accessible
       accessibilityLabel={`Grade ${grade}`}
     >
-      <Text style={[styles.text, { color, fontFamily: typography.fonts.monoBold }]}>{grade}</Text>
+      <Text style={[styles.text, { color, fontFamily: typography.fonts.monoBold }]}>Grade {grade}</Text>
     </View>
   );
 }

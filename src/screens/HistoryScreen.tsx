@@ -148,5 +148,6 @@ const styles = StyleSheet.create({
   listWrap: {
     flex: 1,
     paddingHorizontal: 20,
+    paddingBottom: 32,
   },
 });

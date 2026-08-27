@@ -68,7 +68,7 @@ export function HistoryList({ entries, onOpen, onDelete, onClearAll, limit, onSh
   const data = limit ? entries.slice(0, limit) : entries;
 
   return (
-    <View style={[styles.card, { backgroundColor: palette.surface, borderRadius: radius.card, ...shadows.card(palette) }]} testID="history-list">
+    <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.stroke, borderWidth: 1, borderRadius: radius.card, ...shadows.card(palette) }]} testID="history-list">
       {limit ? (
         <View testID="recent-list">
           {data.map((item) => (

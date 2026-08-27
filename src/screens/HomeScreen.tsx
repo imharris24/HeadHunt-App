@@ -5,6 +5,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, Keyboard } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 import { useScan } from '../hooks/useScan';
@@ -52,27 +53,32 @@ export function HomeScreen({ onOpenHistory }: HomeScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={[styles.eyebrow, { fontFamily: typography.fonts.mono, color: palette.accent }]}>
-            SEO AUDIT TOOL
-          </Text>
+          <View style={[styles.eyebrowBadge, { backgroundColor: palette.surfaceAlt, borderColor: palette.stroke }]}>
+            <Feather name="search" size={12} color={palette.accent} />
+            <Text style={[styles.eyebrow, { fontFamily: typography.fonts.monoBold, color: palette.accent }]}>
+              SEO AUDIT ENGINE
+            </Text>
+          </View>
           <Text style={[styles.brand, { fontFamily: typography.fonts.displayBold, color: palette.text }]}>
             HeadHunt
           </Text>
           <Text style={[styles.tagline, { fontFamily: typography.fonts.body, color: palette.textSecondary }]}>
-            Paste a URL and hunt down its SEO.
+            Analyze, inspect, and elevate any website's SEO performance.
           </Text>
         </View>
 
         <SearchBar value={value} onChangeText={setValue} onSubmit={submit} disabled={active} />
 
         <View style={[styles.listHeader, { marginTop: spacing.xxl }]}>
-          <Text style={[styles.listTitle, { fontFamily: typography.fonts.display, color: palette.text }]}>
-            Recent
+          <Text style={[styles.listTitle, { fontFamily: typography.fonts.displayBold, color: palette.text }]}>
+            Recent Hunts
           </Text>
           {recents.length > 0 ? (
-            <Text style={[styles.listCount, { fontFamily: typography.fonts.mono, color: palette.textTertiary }]}>
-              {recents.length} of {entries.length}
-            </Text>
+            <View style={[styles.countPill, { backgroundColor: palette.surfaceAlt }]}>
+              <Text style={[styles.listCount, { fontFamily: typography.fonts.monoBold, color: palette.textSecondary }]}>
+                {recents.length} of {entries.length}
+              </Text>
+            </View>
           ) : null}
         </View>
 
@@ -104,35 +110,51 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   header: {
-    marginBottom: 18,
+    marginBottom: 20,
+  },
+  eyebrowBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    borderWidth: 1,
+    gap: 6,
+    marginBottom: 10,
   },
   eyebrow: {
     fontSize: 11,
     lineHeight: 14,
-    letterSpacing: 1.6,
-    marginBottom: 8,
+    letterSpacing: 1.4,
   },
   brand: {
-    fontSize: 38,
-    lineHeight: 44,
+    fontSize: 40,
+    lineHeight: 46,
+    letterSpacing: -0.5,
   },
   tagline: {
     fontSize: 15,
-    lineHeight: 21,
-    marginTop: 4,
+    lineHeight: 22,
+    marginTop: 6,
   },
   listHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
+    marginBottom: 14,
   },
   listTitle: {
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 22,
+    lineHeight: 28,
+  },
+  countPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
   listCount: {
-    fontSize: 13,
+    fontSize: 12,
     lineHeight: 16,
   },
 });

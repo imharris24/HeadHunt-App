@@ -146,6 +146,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 28,
     paddingVertical: 40,
+    paddingBottom: 60,
     borderWidth: 1,
     marginTop: 8,
   },

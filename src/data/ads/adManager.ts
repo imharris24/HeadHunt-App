@@ -1,11 +1,7 @@
-import { InterstitialAd, AdEventType, TestIds, MaxAdContentRating } from 'react-native-google-mobile-ads';
+import { InterstitialAd, AdEventType, MaxAdContentRating } from 'react-native-google-mobile-ads';
 import { Platform } from 'react-native';
 
-const isDev = __DEV__;
-
-export const INTERSTITIAL_AD_UNIT_ID = isDev
-  ? TestIds.INTERSTITIAL
-  : 'ca-app-pub-4954868264164761/3790936691';
+export const INTERSTITIAL_AD_UNIT_ID = 'ca-app-pub-4954868264164761/3790936691';
 
 let interstitialAd: InterstitialAd | null = null;
 let isAdLoaded = false;
@@ -16,9 +12,7 @@ const MAX_LOAD_ATTEMPTS = 3;
 export const initializeAds = () => {
   if (Platform.OS !== 'android') return;
   
-  if (isDev) {
-    console.log('[AdManager] Initializing with test ads');
-  }
+  console.log('[AdManager] Initializing with production ads');
 };
 
 export const preloadInterstitialAd = (): Promise<void> => {

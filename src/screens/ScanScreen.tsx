@@ -69,12 +69,20 @@ export function ScanScreen() {
   return (
     <View style={[styles.container, { backgroundColor: palette.background, paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.stroke, borderRadius: radius.hero, ...shadows.raised(palette) }]} testID="scan-progress">
-        <Text style={[styles.eyebrow, { fontFamily: typography.fonts.mono, color: palette.textSecondary }]}>
-          HUNTING SEO · {formatDuration(elapsed)}
-        </Text>
+        <View style={styles.eyebrowRow}>
+          <View style={[styles.statusBadge, { backgroundColor: palette.surfaceAlt }]}>
+            <View style={[styles.pulsingDot, { backgroundColor: palette.primary }]} />
+            <Text style={[styles.eyebrow, { fontFamily: typography.fonts.monoBold, color: palette.textSecondary }]}>
+              HUNTING SEO
+            </Text>
+          </View>
+          <Text style={[styles.timer, { fontFamily: typography.fonts.monoBold, color: palette.accent }]}>
+            {formatDuration(elapsed)}
+          </Text>
+        </View>
 
         {url ? (
-          <Text style={[styles.url, { fontFamily: typography.fonts.mono, color: palette.textTertiary }]} numberOfLines={2}>
+          <Text style={[styles.url, { fontFamily: typography.fonts.mono, color: palette.textSecondary }]} numberOfLines={2}>
             {url}
           </Text>
         ) : null}
@@ -110,7 +118,7 @@ export function ScanScreen() {
                       },
                     ]}
                   >
-                    {done ? '✓' : current ? '•' : '·'}
+                    {done ? '✓' : current ? '▶' : '·'}
                   </Text>
                 </View>
                 <Text
@@ -142,16 +150,38 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 24,
   },
+  eyebrowRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    gap: 6,
+  },
+  pulsingDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
   eyebrow: {
     fontSize: 11,
     lineHeight: 14,
     letterSpacing: 1.2,
-    marginBottom: 8,
+  },
+  timer: {
+    fontSize: 12,
+    lineHeight: 16,
   },
   url: {
     fontSize: 13,
     lineHeight: 18,
-    marginBottom: 16,
+    marginBottom: 18,
   },
   track: {
     height: 6,

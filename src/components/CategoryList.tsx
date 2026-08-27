@@ -157,14 +157,14 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   track: {
-    height: 2,
-    borderRadius: 1,
+    height: 4,
+    borderRadius: 2,
     marginTop: 8,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    borderRadius: 1,
+    borderRadius: 2,
   },
   detail: {
     fontSize: 11,

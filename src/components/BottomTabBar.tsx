@@ -51,7 +51,11 @@ export function BottomTabBar({ active, onChange, bottomInset }: BottomTabBarProp
               onPress={() => onChange(tab.key)}
               style={({ pressed }) => [
                 styles.tab,
-                { opacity: pressed ? 0.7 : 1 },
+                {
+                  backgroundColor: isActive ? palette.surfaceAlt : 'transparent',
+                  borderRadius: radius.pill,
+                  opacity: pressed ? 0.7 : 1,
+                },
               ]}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
@@ -66,7 +70,7 @@ export function BottomTabBar({ active, onChange, bottomInset }: BottomTabBarProp
               >
                 <Feather
                   name={tab.icon}
-                  size={20}
+                  size={18}
                   color={isActive ? palette.onPrimary : palette.textTertiary}
                 />
               </View>
@@ -114,6 +118,7 @@ const styles = StyleSheet.create({
     height: 34,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   label: {
     fontSize: 14,

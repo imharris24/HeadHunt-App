@@ -58,8 +58,17 @@ export function ScoreHero({ score, grade, summary, isFromHistory }: ScoreHeroPro
   const { palette, typography, radius, shadows } = useTheme();
   const { width } = useWindowDimensions();
   const color = gradeColor(grade, palette);
-  const historyTrigger = isFromHistory ? Date.now() : 0;
-  const shown = useCountUp(score, historyTrigger);
+  const prevIsFromHistory = useRef(isFromHistory);
+  const [trigger, setTrigger] = useState(0);
+
+  useEffect(() => {
+    if (!prevIsFromHistory.current && isFromHistory) {
+      setTrigger((t) => t + 1);
+    }
+    prevIsFromHistory.current = isFromHistory;
+  }, [isFromHistory]);
+
+  const shown = useCountUp(score, trigger);
   const wide = width >= 560;
   const ringSize = wide ? 200 : 168;
 

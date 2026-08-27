@@ -28,6 +28,7 @@
       "expo-sqlite",
       "./plugins/withCleartextTraffic",
       "./plugins/withThemeSystemBars",
+      "./plugins/withKotlinCompilerFlags",
       [
         "expo-splash-screen",
         {
@@ -45,9 +46,11 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-4954868264164761~5115626658"
+          "androidAppId": "ca-app-pub-4954868264164761~5115626658",
+          "iosAppId": "ca-app-pub-4954868264164761~XXXXXXXXXX"
         }
-      ]
+      ],
+      "expo-build-properties"
     ]
   }
 }
