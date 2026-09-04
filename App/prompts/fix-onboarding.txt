@@ -1,0 +1,145 @@
+Add an onboarding flow to HeadHunt so first-time users understand what the app does
+and how to interpret the 14 SEO categories. Here is the full context:
+
+APP DETAILS:
+- App name: HeadHunt
+- Package: com.peachxtechnologies.headhunt
+- Developer: PeachX Technologies
+- Description: On-device SEO audit engine. Paste a URL, get a 100-point score.
+
+CURRENT APP STRUCTURE:
+- Single-screen state machine in App.tsx: Idle -> ScanScreen -> ResultScreen/ErrorScreen
+- src/screens/HomeScreen.tsx — Brand header ("HeadHunt" + "SEO AUDIT ENGINE" eyebrow) +
+  SearchBar + Recent Hunts list
+- src/screens/MainTabs.tsx — Shell holding HomeScreen + HistoryScreen with BottomTabBar
+- src/screens/ResultScreen.tsx — Full report with ScoreHero, CategoryList, Recommendations, etc.
+- Theme system in src/theme/ — warm palette (cream bg #FBFBF3, olive-gold primary #C6BF4D,
+  mint secondary #8EDBB6, teal accent #64C5CE), fonts: Space Grotesk (display), Inter (body),
+  JetBrains Mono (data)
+
+EXISTING COMPONENTS TO REUSE:
+- SectionCard (src/components/report/SectionCard.tsx) — titled collapsible card container
+- GradeBadge (src/components/common/GradeBadge.tsx) — colored grade pill
+- EmptyState (src/components/common/EmptyState.tsx) — centered empty state
+- Pill — small rounded tag chip (used in RecCard, QuickStats)
+- Feather icon set from @expo/vector-icons (already used everywhere)
+
+THE 14 SCORING CATEGORIES (from src/domain/score/scoreConstants.ts):
+
+  1.  Title Tag (15pts) — The page's <title> element. Critical for search result snippets.
+      Ideal length: 30-60 characters.
+  2.  Meta Description (12pts) — The <meta name="description"> tag. Appears below the title
+      in search results. Ideal length: 120-160 characters.
+  3.  Heading Structure (10pts) — H1 through H6 hierarchy. Exactly 1 H1 per page, proper
+      nesting without skipping levels (e.g., H1 directly to H3 is bad).
+  4.  Canonical URL (5pts) — <link rel="canonical"> tag. Tells search engines which version
+      of a URL is the master copy. Prevents duplicate content penalties.
+  5.  Robots Meta (3pts) — <meta name="robots"> tag. Controls whether search engines index
+      the page and follow its links. noindex = do not list in search results.
+  6.  Open Graph Tags (8pts) — og:title, og:description, og:image, og:type, og:url. Controls
+      how your page appears when shared on Facebook, LinkedIn, Slack, etc.
+  7.  Twitter Card (5pts) — twitter:card, twitter:title, twitter:description, twitter:image.
+      Controls how your page appears when shared on Twitter/X.
+  8.  Structured Data (8pts) — JSON-LD or Microdata using schema.org vocabulary. Enables
+      rich results like FAQ dropdowns, recipe cards, event listings in Google.
+  9.  Image Optimization (8pts) — Alt text coverage (accessibility + SEO), lazy loading
+      attributes, dimension attributes to prevent layout shift.
+  10. Mobile Readiness (5pts) — Viewport meta tag with width=device-width. Without this,
+      Google's mobile-first index may penalize your ranking.
+  11. Page Performance (7pts) — HTML payload size (<100KB ideal), script loading strategy
+      (defer/async), render-blocking resources, estimated total page weight.
+  12. Link Structure (5pts) — Internal links (within same domain), external links (to other
+      domains), anchor text quality (no empty or generic "click here" text).
+  13. Security Signals (5pts) — HTTPS encryption, HSTS header, Content-Security-Policy,
+      X-Frame-Options, X-Content-Type-Options. Security headers build trust.
+  14. Content Quality (4pts) — Word count (300+ is good), paragraph count, declared language
+      attribute. Thin content ranks poorly.
+
+DESIGN TOKENS TO USE:
+- Fonts: typography.fonts.displayBold (22-32sp), typography.fonts.body (15sp), typography.fonts.mono (13sp)
+- Colors: palette.primary (olive-gold CTA), palette.accent (teal for info), palette.surface (white cards),
+  palette.surfaceAlt (nested cards), palette.text / palette.textSecondary / palette.textTertiary
+- Spacing: spacing.xl (20), spacing.xxl (24), spacing.md (12), spacing.lg (16)
+- Radius: radius.card (18), radius.chip (10), radius.pill (999)
+- Shadows: shadows.card(palette) for card elevation
+
+IMPLEMENTATION PLAN:
+
+1. Create src/components/OnboardingCard.tsx
+   A dismissible card shown on HomeScreen below the SearchBar.
+   
+   Structure:
+   - "GETTING STARTED" eyebrow badge (same style as "SEO AUDIT ENGINE" on HomeScreen)
+   - Title: "How HeadHunt works"
+   - 3-step horizontal flow:
+     Step 1: Globe icon + "Paste any URL" + "Enter the address of any website you want to audit"
+     Step 2: CheckCircle icon + "Get a 100-point audit" + "14 categories scored, prioritized fixes"
+     Step 3: TrendingUp icon + "Fix and re-scan" + "Track improvements over time"
+   - Each step should be a mini card with icon, bold label, and one-line description
+   - "What do the categories mean?" expandable section at the bottom
+   - "Got it" dismiss button (primary olive-gold)
+   
+   Styling:
+   - Card background: palette.surface
+   - Card border: palette.stroke, radius.card (18dp)
+   - Icon circles: palette.surfaceAlt background, 36x36, radius.pill
+   - Step labels: typography.fonts.bodySemiBold, 15sp, palette.text
+   - Step descriptions: typography.fonts.body, 13sp, palette.textSecondary
+   - Dismiss button: palette.primary background, palette.onPrimary text, radius.pill
+
+2. Create src/components/CategoryExplainer.tsx
+   A scrollable list of the 14 categories with definitions.
+   
+   For each category render:
+   - Category name (e.g., "Title Tag") — typography.fonts.bodySemiBold, 15sp
+   - Max points badge (e.g., "/15 pts") — typography.fonts.mono, 11sp, palette.textTertiary
+   - One-sentence explanation — typography.fonts.body, 13sp, palette.textSecondary
+   - Use the same row style as CategoryList.tsx but without scores
+   
+   Container: SectionCard with title="SEO Categories Explained" and collapsible={true}
+   Each row separated by a hairline divider (StyleSheet.hairlineWidth, palette.stroke)
+
+3. Persist dismissal with AsyncStorage
+   Key: "onboarding_dismissed"
+   - On HomeScreen mount, check AsyncStorage.getItem("onboarding_dismissed")
+   - If null/absent, show OnboardingCard
+   - On dismiss, call AsyncStorage.setItem("onboarding_dismissed", "true")
+   - Use @react-native-async-storage/async-storage (already a dependency)
+
+4. Integrate into HomeScreen (src/screens/HomeScreen.tsx)
+   - Import OnboardingCard
+   - Add state: const [dismissed, setDismissed] = useState(true); // default hidden until loaded
+   - useEffect to check AsyncStorage on mount
+   - Render: {!dismissed && <OnboardingCard onDismiss={handleDismiss} />}
+   - Place between SearchBar and the "Recent Hunts" section header
+   - Wrap in LayoutAnimation for smooth appearance/disappearance
+
+5. Add "Learn more" link to ResultScreen
+   - At the bottom of the CategoryList section in ResultScreen.tsx, add a small text link:
+     "What do these categories mean?"
+   - Use typography.fonts.body, 13sp, palette.accent color
+   - On press, open a modal or bottom sheet containing CategoryExplainer
+   - Alternatively, navigate to a dedicated screen if you prefer
+
+STYLING GUIDELINES:
+- Match the existing warm-paper aesthetic
+- Cards: palette.surface background, palette.stroke border, radius.card (18dp) corners
+- Onboarding card should feel like a helpful tip, not a wall of text
+- Keep copy short and scannable
+- Use palette.primary (olive-gold) for CTA/dismiss button
+- Use palette.accent (teal) for info links
+- Icons: @expo/vector-icons Feather set (already used everywhere)
+- Font sizes: category names 15sp body, descriptions 13sp mono, point values 11sp mono
+- Accessibility: each step should have accessibilityRole and accessibilityLabel
+
+DO NOT CHANGE:
+- The scan pipeline or scoring engine
+- The existing CategoryList component (it shows scores; the explainer shows definitions)
+- The MainTabs structure or navigation
+- Any existing tests (but add a basic render test for OnboardingCard if possible)
+
+AFTER IMPLEMENTING, RUN:
+- npx tsc --noEmit — must pass
+- npm run lint — must pass
+
+Return a summary of all files created/modified, with the key implementation details.
