@@ -132,7 +132,7 @@ function classifyQuality(state: NetInfoState): ConnectionQuality {
 function updateQuality(state: NetInfoState): void {
   const newQuality = classifyQuality(state);
   if (newQuality !== currentQuality) {
-    console.log(`[NetworkQuality] Quality changed: ${currentQuality} -> ${newQuality}`);
+    if (__DEV__) console.log(`[NetworkQuality] Quality changed: ${currentQuality} -> ${newQuality}`);
     currentQuality = newQuality;
     listeners.forEach((listener) => listener(newQuality));
   }

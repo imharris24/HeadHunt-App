@@ -2,7 +2,7 @@ import { migrate, initDb, getDb } from './db';
 import { FakeDb } from '../../../testing/fakeDb';
 import { createScanRepository } from '../../repository/scanRepository';
 import { createHistoryRepository, HISTORY_LIMIT } from '../../repository/historyRepository';
-import { reportToRow, rowToReport, rowToHistoryEntry, hostOf } from './scanMapper';
+import { reportToRow, rowToReport, rowToHistoryEntry, hostOf, type ScanRow } from './scanMapper';
 import { makeSnapshot } from '../../../testing/fixtures';
 import { buildReport } from '../../../domain/score/seoScorer';
 import type { Report } from '../../../domain/model/types';
@@ -60,15 +60,31 @@ describe('scanMapper', () => {
     expect(row.created_at).toBe(12345);
 
     const restored = rowToReport(row);
-    expect(restored.overallScore).toBe(44);
-    expect(restored.grade).toBe('D');
-    expect(restored.quickStats).toBeDefined();
+    expect(restored).not.toBeNull();
+    expect(restored!.overallScore).toBe(44);
+    expect(restored!.grade).toBe('D');
+    expect(restored!.quickStats).toBeDefined();
 
     const entry = rowToHistoryEntry(row);
     expect(entry.id).toBe(7);
     expect(entry.host).toBe('example.com');
     expect(entry.finalUrl).toBe('https://example.com/');
     expect(entry.reportJson).toBe(row.report_json);
+  });
+
+  it('returns null for corrupted report_json', () => {
+    const row: ScanRow = {
+      id: 1,
+      url: 'https://example.com/',
+      final_url: null,
+      host: 'example.com',
+      score: 0,
+      grade: 'F',
+      summary: null,
+      report_json: 'not valid json',
+      created_at: 0,
+    };
+    expect(rowToReport(row)).toBeNull();
   });
 
   it('falls back to the request URL when finalUrl is missing', () => {

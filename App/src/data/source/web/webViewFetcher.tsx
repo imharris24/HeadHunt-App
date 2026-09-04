@@ -210,7 +210,7 @@ export function ScanWebView() {
         !isPhaseDone()
       ) {
         retryCountRef.current++;
-        console.log(`[ScanWebView] Retry ${retryCountRef.current}/${MAX_RETRIES} for ${error.code} with cache-buster`);
+        if (__DEV__) console.log(`[ScanWebView] Retry ${retryCountRef.current}/${MAX_RETRIES} for ${error.code} with cache-buster`);
         setPhaseLoading();
         const newUrl = addCacheBuster(baseUrlRef.current);
         urlRef.current = newUrl;

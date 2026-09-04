@@ -36,8 +36,12 @@ export function reportToRow(report: Report, now = Date.now()): Omit<ScanRow, 'id
   };
 }
 
-export function rowToReport(row: ScanRow): Report {
-  return JSON.parse(row.report_json) as Report;
+export function rowToReport(row: ScanRow): Report | null {
+  try {
+    return JSON.parse(row.report_json) as Report;
+  } catch {
+    return null;
+  }
 }
 
 export function rowToHistoryEntry(row: ScanRow): HistoryEntry {
